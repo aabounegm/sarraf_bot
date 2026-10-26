@@ -11,7 +11,7 @@ services both surfaces call — this slice only asks questions and renders cards
 
 | What                     | Where                                                                                            |
 | ------------------------ | ------------------------------------------------------------------------------------------------ |
-| `/start`                 | `bot/menu.ts` — welcome + the persistent reply keyboard                                          |
+| `/start`                 | `bot/menu.ts` — welcome with an inline `[Open InnoExchange]`, then the persistent reply keyboard |
 | `/start take_<id>`       | `features/claims/bot.ts` → take wizard (the channel's `[Take]`, bot half)                        |
 | `/new`, `[New offer]`    | `features/offers/bot.ts` → offer wizard                                                          |
 | `/mine`, `[My offers]`   | `features/offers/bot.ts` → one card per offer, then your requests                                |
@@ -19,19 +19,20 @@ services both surfaces call — this slice only asks questions and renders cards
 | `/help`, `[Help]`        | `bot/menu.ts`                                                                                    |
 | `/cancel`                | `bot/menu.ts` — `conversation.exitAll()`                                                         |
 | `[Browse offers]`        | `features/offers/board.ts` — the same board `/board` opens                                       |
-| `[Open InnoExchange]`    | a `web_app` keyboard button: opens the mini app with no message in between                       |
 | `[Take]` on a board card | `features/claims/bot.ts` (`take:<id>`) → the same take wizard as the deep link                   |
 | Buttons on claim cards   | `features/claims/bot.ts` (`claim:<button>:<id>`)                                                 |
 | Buttons on `/mine` cards | `features/offers/bot.ts` (`offer:<button>:<id>`)                                                 |
 | Scheduler DMs            | `features/offers/notify.ts` sends them; their buttons are the same `offer:<button>:<id>` handler |
 
-The reply keyboard is `[Browse offers] [New offer] / [My offers] [Help] / [Open InnoExchange]`,
-built once in `menuKeyboard`. Its four text buttons are matched by `hears('<message-id>')` from
-`@grammyjs/i18n`, so they work in every locale; the fifth is a `web_app` button and sends no
-message, which is why `MENU_KEYS` (what a wizard hands back rather than reading as an answer) is
-only the four. **Deviation from the spec:** `/start` sends _one_ message. A message carries either
-a reply keyboard or an inline keyboard, not both, so the spec's separate inline "Open InnoExchange"
-button is the keyboard's last row instead.
+The reply keyboard is `[Browse offers] [New offer] / [My offers] [Help]`, built once in
+`menuKeyboard`. Its buttons are matched by `hears('<message-id>')` from `@grammyjs/i18n`, so they
+work in every locale; `MENU_KEYS` is the same four, which a wizard hands back rather than reading as
+an answer. `/start` sends **two messages**: the welcome with an inline `web_app` button "Open
+InnoExchange", then "Use the menu below" carrying the reply keyboard — a message carries one
+keyboard or the other, not both. The mini app is deliberately **not** a reply-keyboard button:
+Telegram opens a `web_app` _keyboard_ button with empty `initData` (it is meant for
+`WebApp.sendData`), so every API call from it fails with 403. Inline buttons and the menu button
+send signed `initData`.
 
 What Telegram shows before the user types anything is registered at boot by `registerMenu`
 (`bot/menu.ts`), called from `main.ts` after `bot.init()` and fire and forget — a rejection is
@@ -43,7 +44,7 @@ logged, and both of its halves are shortcuts to something the chat already offer
   keyboard is the way back to the menu.
 - **The button next to the message input** — `setChatMenuButton` with a `web_app` button that opens
   the mini app. It _replaces_ the commands button that would otherwise sit there; typing `/` still
-  completes the commands, and the reply keyboard has `[Open InnoExchange]`. There is one default
+  completes the commands, and the `/start` welcome has `[Open InnoExchange]`. There is one default
   button and no `language_code` on that method, so its label is English for everyone, like the
   channel post. Per-chat calls in `/start` would localise it, at one API call per `/start`.
 
@@ -60,7 +61,7 @@ walks `COMMANDS` and fails if one of them has no description or no handler that 
 
 ## The board — `features/offers/board.ts`
 
-`/board` used to be a link to the mini app, which the reply keyboard and the menu button already
+`/board` used to be a link to the mini app, which the welcome and the menu button already
 were. It is now the board itself: **one active offer per screen, in one message**, edited in place
 as you page or filter, so browsing costs the chat a single message no matter how long you browse.
 
@@ -179,9 +180,9 @@ a confirmed claim, and only `claimCard` shows one.
 ## Known ceilings
 
 - One conversation per chat: starting a wizard ends whatever was running (`exitAll` then `enter`).
-- In a group chat the reply keyboard's `web_app` button is rejected by Telegram and `/start` fails
-  with a logged error. The bot is a private-chat product; add a chat-type filter if it ever ends up
-  in a group.
+- In a group chat the welcome's `web_app` button is rejected by Telegram and `/start` fails with a
+  logged error. The bot is a private-chat product; add a chat-type filter if it ever ends up in a
+  group.
 - The "/" menu is registered once at boot, so a catalogue change reaches Telegram on the next
   restart (and only for the locales the catalogue has — every other client sees the English one).
 

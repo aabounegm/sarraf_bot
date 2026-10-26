@@ -14,7 +14,7 @@ const config = loadConfig({
   OFFERS_CHANNEL: '@innoexchange',
 });
 
-test('/start replies in the user language with the menu keyboard', async () => {
+test('/start replies in the user language with the mini app button and the menu keyboard', async () => {
   const bot = createBot(config, openDb(':memory:'));
   bot.botInfo = {
     id: 123,
@@ -40,26 +40,28 @@ test('/start replies in the user language with the menu keyboard', async () => {
     },
   });
 
-  assert.equal(calls[0]?.method, 'sendMessage');
-  const payload = calls[0]?.payload as {
-    text: string;
-    reply_markup: { keyboard: { text: string; web_app?: { url: string } }[][] };
-  };
-  assert.match(payload.text, /Привет, Nour\. InnoExchange \(@innoexchange_bot\)/);
-  assert.deepEqual(
-    payload.reply_markup.keyboard.flat().map((b) => b.text),
-    [
-      'Смотреть предложения',
-      'Новое предложение',
-      'Мои предложения',
-      'Помощь',
-      'Открыть InnoExchange',
-    ],
+  const [welcome, menu] = calls.map(
+    (c) =>
+      c.payload as {
+        text: string;
+        reply_markup: {
+          keyboard?: { text: string }[][];
+          inline_keyboard?: { text: string; web_app?: { url: string } }[][];
+        };
+      },
   );
-  assert.equal(
-    payload.reply_markup.keyboard.at(-1)?.[0]?.web_app?.url,
-    config.PUBLIC_URL,
-    'the last button is the only one that leaves the chat',
+  assert.deepEqual(
+    calls.map((c) => c.method),
+    ['sendMessage', 'sendMessage'],
+  );
+  assert.match(welcome?.text ?? '', /Привет, Nour\. InnoExchange \(@innoexchange_bot\)/);
+  assert.deepEqual(welcome?.reply_markup.inline_keyboard, [
+    [{ text: 'Открыть InnoExchange', web_app: { url: config.PUBLIC_URL } }],
+  ]);
+  assert.deepEqual(
+    menu?.reply_markup.keyboard?.flat().map((b) => b.text),
+    ['Смотреть предложения', 'Новое предложение', 'Мои предложения', 'Помощь'],
+    'no web_app button here: Telegram opens those without initData, so the API refuses them',
   );
 });
 

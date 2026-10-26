@@ -75,7 +75,7 @@ test('webhook: only mounted in webhook mode, only accepts the derived secret, di
   assert.equal((await post()).status, 401);
   assert.equal((await post('wrong')).status, 401);
   assert.equal((await post(config.webhookSecret)).status, 200);
-  assert.deepEqual(calls, ['sendMessage']);
+  assert.deepEqual(calls, ['sendMessage', 'sendMessage']);
 
   const polling = createHttp(loadConfig(env), db, createBot(loadConfig(env), db));
   assert.notEqual(

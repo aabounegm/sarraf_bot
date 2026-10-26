@@ -266,6 +266,7 @@ Runbook: [deployment.md](deployment.md). The shape:
 | 2026-09-27 | An alert DM goes out on **create** only, not on resume or repost                                 | Creation is when the channel gets a post; a poster toggling pause would otherwise re-DM everyone watching the pair                                                    |
 | 2026-09-27 | Alert payment methods are optional on both sides (empty = any), and matching lives in `shared`   | Most people care about the pair, not the rails; `matchesAlert` is the one rule the DM and the mini app's copy both describe                                           |
 | 2026-09-27 | Currency symbols (`CURRENCY_SYMBOLS`, `currencyLabel`) in pickers and filters only, as Unicode   | The eye finds `RUB (₽)` faster than `RUB`; amounts keep the code alone, so no "$ 200 USD". SVG rejected: nothing to draw the bot's keyboard with, and `₮` covers USDT |
+| 2026-10-23 | `[Open InnoExchange]` leaves the reply keyboard for an inline button on the `/start` welcome     | Supersedes the 2026-09-15 row: Telegram opens a keyboard `web_app` button with empty `initData`, so the API answered 403. `/start` is now two messages                |
 
 ## 11. Roadmap (suggested order — dependency and value)
 

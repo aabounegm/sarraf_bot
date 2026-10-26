@@ -2,8 +2,7 @@ app-name = InnoExchange
 locale-tag = en
 start =
     Hi { $name }. InnoExchange (@{ $bot }) posts swap offers from our community to { $channel } and keeps them up to date.
-
-    Use the menu below, or open the mini app for the full board.
+start-menu = Use the menu below.
 open-app = Open InnoExchange
 back = Back
 cancel = Cancel

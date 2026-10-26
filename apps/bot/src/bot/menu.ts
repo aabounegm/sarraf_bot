@@ -1,15 +1,12 @@
 import { hears } from '@grammyjs/i18n';
-import { type Api, Composer, Keyboard } from 'grammy';
+import { type Api, Composer, InlineKeyboard, Keyboard } from 'grammy';
 import type { LanguageCode } from 'grammy/types';
 
 import type { Config } from '../config.ts';
 import { i18n } from './i18n.ts';
 import type { BotContext } from './index.ts';
 
-/**
- * The four text buttons from spec § B, matched with `hears` in the slice that owns each. The
- * keyboard's fifth button opens the mini app and sends no message, so it is not one of these.
- */
+/** The reply keyboard's buttons (spec § B), matched with `hears` in the slice that owns each. */
 const MENU_KEYS = ['menu-browse', 'new-offer', 'nav-my-offers', 'menu-help'] as const;
 
 /**
@@ -67,15 +64,13 @@ export function registerMenu(api: Api, url: string) {
   ]);
 }
 
-export const menuKeyboard = (ctx: BotContext, url: string) =>
+const menuKeyboard = (ctx: BotContext) =>
   new Keyboard()
     .text(ctx.t('menu-browse'))
     .text(ctx.t('new-offer'))
     .row()
     .text(ctx.t('nav-my-offers'))
     .text(ctx.t('menu-help'))
-    .row()
-    .webApp(ctx.t('open-app'), url)
     .resized()
     .persistent();
 
@@ -89,16 +84,18 @@ export function menuBot(config: Config) {
   const menu = new Composer<BotContext>();
 
   // Registered last, so a deep link (`/start take_42`) has already been handled by its own slice.
-  menu.command('start', (ctx) =>
-    ctx.reply(
+  // Two messages: a message carries one keyboard, and the mini app button has to be inline.
+  menu.command('start', async (ctx) => {
+    await ctx.reply(
       ctx.t('start', {
         name: ctx.from?.first_name ?? '',
         bot: ctx.me.username,
         channel: config.OFFERS_CHANNEL,
       }),
-      { reply_markup: menuKeyboard(ctx, config.PUBLIC_URL) },
-    ),
-  );
+      { reply_markup: new InlineKeyboard().webApp(ctx.t('open-app'), config.PUBLIC_URL) },
+    );
+    await ctx.reply(ctx.t('start-menu'), { reply_markup: menuKeyboard(ctx) });
+  });
 
   const help = (ctx: BotContext) =>
     ctx.reply(

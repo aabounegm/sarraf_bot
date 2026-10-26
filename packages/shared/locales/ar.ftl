@@ -2,8 +2,7 @@ app-name = InnoExchange
 locale-tag = ar
 start =
     مرحباً { $name }. ينشر InnoExchange (@{ $bot }) عروض التبديل من مجتمعنا في { $channel } ويحدّثها باستمرار.
-
-    استخدم القائمة أدناه، أو افتح التطبيق المصغّر لعرض اللوحة كاملة.
+start-menu = استخدم القائمة أدناه.
 open-app = افتح InnoExchange
 back = رجوع
 cancel = إلغاء
