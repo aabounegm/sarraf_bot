@@ -56,6 +56,7 @@ apps/bot/src/         one Node process: bot + API + DB
   features/offers/      service.ts (rules) · api.ts · bot.ts (/new /mine) · board.ts (/board) · wizard.ts · render.ts · channel.ts · notify.ts (the scheduler's DMs) · *.test.ts — the pattern for every feature
   features/claims/      the take → confirm → done handshake: service.ts · api.ts · bot.ts (buttons) · card.ts · wizard.ts (take) · notify.ts (DMs)
   features/alerts/      "DM me when someone posts USDT → RUB": service.ts (+ matching) · api.ts · bot.ts (/alerts) · wizard.ts · notify.ts
+  features/members/     the "✅ Member of <group>" badge: getChatMember against MEMBER_CHATS after each ensureUser → users.memberOf
 
 apps/webapp/src/      Feature-Sliced Design: app/ pages/ widgets/ features/ entities/ shared/
   app/main.tsx          initTelegram() → createLocalization() → createAppRouter(start_param) → <App>
@@ -145,7 +146,7 @@ due — expire the offer (post deleted, poster gets `[Repost]`), time out a 12h-
 (taker told), ping the poster of a no-expiry offer every 48h (`[Yes, still on]` `[Pause]` `[Close]`) and
 pause it 24h later if nobody answers. Every job calls the same services the buttons do, so there is
 one code path per outcome; the due-work is `runDueWork(db, now)`, which is how the tests drive it.
-`pnpm check` is green (65 bot tests, 7 shared). Not yet exercised against a real chat: the claim DMs,
+`pnpm check` is green (66 bot tests, 7 shared). Not yet exercised against a real chat: the member badge, the claim DMs,
 the wizards and the scheduler's DMs.
 
 Not yet done, suggested order (see architecture.md → Roadmap for detail):
@@ -156,7 +157,7 @@ Not yet done, suggested order (see architecture.md → Roadmap for detail):
 4. ~~Bot parity~~ ✔ — wizards via `@grammyjs/conversations`, `/mine`, reply keyboard, take deep link
 5. ~~Scheduled jobs~~ ✔ — `scheduler.ts` + `features/offers/notify.ts`
 6. ~~Alerts on a currency pair~~ ✔ (2026-09-27, both surfaces) — see docs/features/alerts.md
-7. Access gating switch (`MEMBER_CHATS` via `getChatMember`), admin commands
+7. ~~Member badge~~ ✔ (2026-10-25) — `MEMBER_CHATS` is a "✅ Member of <group>" line, access stays open; see docs/features/members.md. Still to do: admin commands
 8. ~~Deployment~~ ✔ — Dockerfile, compose.yml, webhook mode, docs/deployment.md (first real deploy pending)
 
 Resolved questions and their answers are at the end of docs/architecture.md.

@@ -6,6 +6,7 @@ import { loadConfig } from './config.ts';
 import { openDb } from './db/index.ts';
 import { flushAlertNotifications, startAlertNotifications } from './features/alerts/notify.ts';
 import { flushClaimNotifications, startClaimNotifications } from './features/claims/notify.ts';
+import { flushMembershipChecks, startMembershipChecks } from './features/members/service.ts';
 import { flushChannelSync, startChannelSync } from './features/offers/channel.ts';
 import { flushOfferNotifications, startOfferNotifications } from './features/offers/notify.ts';
 import { createHttp } from './http/index.ts';
@@ -31,6 +32,7 @@ registerMenu(bot.api, config.PUBLIC_URL).catch((error) =>
 startClaimNotifications({ api: bot.api, db });
 startOfferNotifications({ api: bot.api, db });
 startAlertNotifications({ api: bot.api, db });
+startMembershipChecks({ api: bot.api, db, chats: config.MEMBER_CHATS });
 // Last, because its first tick runs immediately and can expire, decline and post right away.
 const scheduler = startScheduler(db);
 
@@ -60,6 +62,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const)
       flushClaimNotifications(),
       flushOfferNotifications(),
       flushAlertNotifications(),
+      flushMembershipChecks(),
     ]);
     process.exit(0);
   });

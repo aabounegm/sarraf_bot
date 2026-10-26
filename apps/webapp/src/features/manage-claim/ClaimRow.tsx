@@ -26,6 +26,9 @@ export function ClaimRow({ offer, claim }: { offer: OfferDetail; claim: Claim })
       }
       description={
         <>
+          {claim.taker.memberOf && (
+            <div>{l10n.getString('member-of', { group: claim.taker.memberOf })}</div>
+          )}
           <div>{claimMethodsText(l10n, offer, claim)}</div>
           {/* On a negotiable offer the rate is what a poster confirms or declines over. */}
           {rateLine && <div>{rateLine}</div>}

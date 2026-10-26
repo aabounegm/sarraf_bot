@@ -43,7 +43,13 @@ test('create, list, get: availability and poster are derived', () => {
   assert.equal(created.status, 'active');
   assert.ok(created.expiresAt && created.expiresAt > Date.now());
   // username stays null until a confirmed claim reveals it (see claims/service.test.ts).
-  assert.deepEqual(created.poster, { id: 1, firstName: 'Alex', username: null, deals: 0 });
+  assert.deepEqual(created.poster, {
+    id: 1,
+    firstName: 'Alex',
+    username: null,
+    deals: 0,
+    memberOf: null,
+  });
   assert.equal(created.availability.remaining, toMinor(200));
 
   createOffer(db, nour, {

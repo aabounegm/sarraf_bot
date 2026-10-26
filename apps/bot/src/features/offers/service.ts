@@ -13,6 +13,7 @@ import { AppError } from '../../lib/app-error.ts';
 import { notifyMatchingAlerts } from '../alerts/notify.ts';
 // Circular by design, like service ↔ channel: closing an offer is also a claim event.
 import { applyClaimAction } from '../claims/service.ts';
+import { queueMembershipCheck } from '../members/service.ts';
 import { queueChannelSync } from './channel.ts';
 
 const { users, offers, claims } = schema;
@@ -34,14 +35,21 @@ export interface OfferSummary {
   expiresAt: number | null;
   createdAt: number;
   /** `username` is only filled in for someone entitled to make contact — see `reveal`. */
-  poster: { id: number; firstName: string; username: string | null; deals: number };
+  /** `memberOf`: the MEMBER_CHATS group they are in, or null. */
+  poster: {
+    id: number;
+    firstName: string;
+    username: string | null;
+    deals: number;
+    memberOf: string | null;
+  };
   availability: ReturnType<typeof availability>;
 }
 
 export interface OfferDetail extends OfferSummary {
   claims: {
     id: number;
-    taker: { id: number; firstName: string; username: string | null };
+    taker: { id: number; firstName: string; username: string | null; memberOf: string | null };
     amount: number;
     method: string;
     receiveMethod: string;
@@ -66,6 +74,7 @@ const browsable = eq(offers.status, 'active');
 
 export function ensureUser(db: DbOrTx, u: TelegramUser): UserRow {
   const values = { id: u.id, firstName: u.first_name, username: u.username ?? null };
+  queueMembershipCheck(u.id);
   return db
     .insert(users)
     .values({ ...values, locale: u.language_code ?? 'en' })
@@ -188,6 +197,7 @@ export function getOffer(db: DbOrTx, offerId: number, viewerId?: number): OfferD
         id: c.takerId,
         firstName: people.get(c.takerId)?.firstName ?? '',
         username: reveal(people.get(c.takerId), isPoster && REVEALING.includes(c.status)),
+        memberOf: people.get(c.takerId)?.memberOf ?? null,
       },
       amount: c.amount,
       method: c.method,
@@ -288,6 +298,7 @@ function toSummary(
       firstName: poster?.firstName ?? '',
       username: null, // only getOffer reveals it, and only to the other side of a confirmed claim
       deals: deals.get(row.posterId) ?? 0,
+      memberOf: poster?.memberOf ?? null,
     },
     availability: availability(row.giveAmount, offerClaims),
   };

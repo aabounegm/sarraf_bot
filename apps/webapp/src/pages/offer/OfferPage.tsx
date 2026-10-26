@@ -109,6 +109,11 @@ export function OfferPage() {
         <Subheadline level="2" style={{ color: 'var(--tg-theme-hint-color)' }}>
           {o.poster.firstName} · {dealsText(l10n, o.poster.deals)}
         </Subheadline>
+        {o.poster.memberOf && (
+          <Subheadline level="2" style={{ color: 'var(--tg-theme-hint-color)' }}>
+            {l10n.getString('member-of', { group: o.poster.memberOf })}
+          </Subheadline>
+        )}
         <Title level="1" weight="2">
           {pairText(o)}
         </Title>

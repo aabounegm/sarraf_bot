@@ -27,6 +27,7 @@ accepts = يقبل
 expiry = الانتهاء
 note-from = ملاحظة من { $name }
 other-takers = آخرون
+member-of = ✅ عضو في { $group }
 deals =
     { $count ->
         [zero] لا صفقات

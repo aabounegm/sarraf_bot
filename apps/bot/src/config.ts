@@ -10,6 +10,7 @@ const Env = z.object({
   /** `polling` for development; `webhook` registers `${PUBLIC_URL}/webhook` on boot. */
   BOT_MODE: z.enum(['polling', 'webhook']).default('polling'),
   OFFERS_CHANNEL: z.string().min(1),
+  /** Groups whose members get the "Member of <title>" badge; access is open either way. */
   MEMBER_CHATS: z
     .string()
     .default('')

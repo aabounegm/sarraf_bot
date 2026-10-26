@@ -65,6 +65,7 @@ function posterCard(p: Parties, t: Translate, event?: ClaimEvent) {
     // On a negotiable offer the rate is the thing to decline over, so it is on its own line.
     ...rateLines(p, t),
   ];
+  if (p.taker.memberOf) lines.push(t('member-of', { group: p.taker.memberOf }));
   const buttons = new InlineKeyboard();
 
   switch (p.claim.status) {

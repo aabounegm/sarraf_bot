@@ -27,6 +27,7 @@ accepts = Принимает
 expiry = Срок действия
 note-from = Заметка от { $name }
 other-takers = Другие участники
+member-of = ✅ Участник группы «{ $group }»
 deals =
     { $count ->
         [one] { $count } сделка

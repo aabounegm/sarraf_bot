@@ -134,6 +134,7 @@ RUB: SBP, Tinkoff
 🟢 Active — 200 USDT available
 🟡 Partially filled — 100 USDT left       + "100 USDT reserved" / "100 USDT requested, awaiting confirmation"
 🔴 Paused                                 (red for expired too; closed/completed keep a plain ●)
+✅ Member of Innopolis Arabs              (only if the poster is in a MEMBER_CHATS group; see features/members.md)
 #1042 · Alex, 14 deals · expires today 20:00
 [Take] [Open in InnoExchange]
 ```
@@ -148,7 +149,7 @@ RUB: SBP, Tinkoff
 ## Business rules checklist
 
 - No escrow, no fund handling, no anonymity; identities are Telegram accounts.
-- Access: only community members may post/take. Suggested: gate on `getChatMember` of the existing shared group(s) (**open question — confirm which groups**).
+- Access: open to anyone. Members of the community's group(s) (`MEMBER_CHATS`) get a "✅ Member of <group>" line under their name on every surface instead of a gate — see [features/members.md](features/members.md).
 - Multiple takers at once; each pending request is independent; poster confirms each. Confirming more than `remaining` must be blocked ("only 50 USDT left").
 - Poster can pause/resume, edit (amount ≥ filled+reserved; edited post gets "edited" and the channel post is re-rendered), and close (post deleted; pending requests declined with notification; confirmed ones remain until done/released).
 - Taker can cancel a pending request or release a confirmed reservation.

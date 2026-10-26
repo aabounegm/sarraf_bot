@@ -46,6 +46,7 @@ get their own subdomain, container and published port.
    OFFERS_CHANNEL=@innoexchange
    MEMBER_CHATS=
    ```
+   (`MEMBER_CHATS`: the community group(s) whose members get the badge; add the bot to each as an admin.)
    (`NODE_ENV`, `BOT_MODE=webhook`, `DATABASE_PATH` and `PORT` are set by `compose.yml`.)
 5. `docker compose up -d --build`. On boot the container applies migrations and calls `setWebhook`
    with `PUBLIC_URL/webhook`; the secret token is derived from the bot token, so there is nothing

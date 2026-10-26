@@ -36,6 +36,9 @@ export function OfferCard({
           <div>
             {offer.poster.firstName}, {dealsText(l10n, offer.poster.deals)}
           </div>
+          {offer.poster.memberOf && (
+            <div>{l10n.getString('member-of', { group: offer.poster.memberOf })}</div>
+          )}
         </>
       }
       after={

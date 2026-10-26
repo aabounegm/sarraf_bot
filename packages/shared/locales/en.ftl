@@ -27,6 +27,7 @@ accepts = Accepts
 expiry = Expiry
 note-from = Note from { $name }
 other-takers = Other takers
+member-of = ✅ Member of { $group }
 deals =
     { $count ->
         [one] { $count } deal

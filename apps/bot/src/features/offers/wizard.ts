@@ -27,6 +27,7 @@ import {
 import type { Config } from '../../config.ts';
 import type { Db } from '../../db/index.ts';
 import { errorCode, errorText } from '../../lib/app-error.ts';
+import { memberOf } from '../members/service.ts';
 import { expiryText, renderOffer } from './render.ts';
 import { type OfferDetail, createOffer, dealsByUser, getOffer, updateOffer } from './service.ts';
 
@@ -57,9 +58,12 @@ export function offerWizard(db: Db, config: Config) {
 
     for (;;) {
       const input = await collect(conversation, ctx, prefill, lead);
-      const deals = await conversation.external(() => dealsByUser(db, [user.id]).get(user.id) ?? 0);
+      const poster = await conversation.external(() => ({
+        deals: dealsByUser(db, [user.id]).get(user.id) ?? 0,
+        memberOf: memberOf(db, user.id),
+      }));
       const preview = renderOffer(
-        previewOf(input, user, deals, offerId ?? 0, await conversation.now()),
+        previewOf(input, user, poster, offerId ?? 0, await conversation.now()),
         ctx.t,
       );
       const action = await choose(
@@ -311,7 +315,7 @@ function prefillOf(db: Db, offerId: number, userId: number): Prefill | null {
 function previewOf(
   input: OfferInput,
   user: { id: number; first_name: string },
-  deals: number,
+  poster: { deals: number; memberOf: string | null },
   offerId: number,
   now: number,
 ): OfferDetail {
@@ -322,7 +326,7 @@ function previewOf(
     status: 'active',
     expiresAt: expiresInHours === null ? null : now + expiresInHours * 3_600_000,
     createdAt: now,
-    poster: { id: user.id, firstName: user.first_name, username: null, deals },
+    poster: { id: user.id, firstName: user.first_name, username: null, ...poster },
     availability: availability(input.giveAmount, []),
     claims: [],
   };

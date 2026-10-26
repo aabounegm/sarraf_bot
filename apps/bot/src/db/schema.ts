@@ -21,6 +21,8 @@ export const users = sqliteTable('users', {
   username: text(),
   firstName: text().notNull(),
   locale: text().notNull().default('en'),
+  // Title of the first MEMBER_CHATS group they were in when last checked; null = none of them.
+  memberOf: text(),
   ...timestamps,
 });
 

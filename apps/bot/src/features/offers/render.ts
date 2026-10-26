@@ -30,7 +30,10 @@ export function renderOffer(o: OfferSummary, t: Translate): string {
     esc(t('channel-methods', { currency: o.getCurrency, methods: o.getMethods.join(', ') })),
   ];
   if (o.note) lines.push(`<i>${esc(o.note)}</i>`);
-  lines.push(...statusLines(o, t).map(esc), esc(footer(o, t)));
+  lines.push(...statusLines(o, t).map(esc));
+  // Its own line, never next to the name: a first name can hold "✅" but not a line break.
+  if (o.poster.memberOf) lines.push(esc(t('member-of', { group: o.poster.memberOf })));
+  lines.push(esc(footer(o, t)));
   return lines.join('\n');
 }
 
