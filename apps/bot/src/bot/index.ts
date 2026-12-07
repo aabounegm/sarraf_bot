@@ -1,3 +1,5 @@
+import { Agent } from 'node:https';
+
 import {
   type ConversationFlavor,
   conversations,
@@ -32,8 +34,19 @@ export type BotContext = ConversationFlavor<Context & SessionFlavor<SessionData>
  * these options, so a transformer on `bot.api` would not see anything a wizard sends.
  */
 export function createBot(config: Config, db: Db, client?: ApiClientOptions) {
-  const bot = new Bot<BotContext>(config.BOT_TOKEN, { client });
+  const agent = new Agent({ keepAlive: true, timeout: 5000 });
+  const bot = new Bot<BotContext>(config.BOT_TOKEN, {
+    client: { ...client, baseFetchConfig: { agent, ...client?.baseFetchConfig } },
+  });
 
+  // Not `bot.catch`: grammY only calls that while polling, and a webhook error became a 500.
+  bot.use(async (_ctx, next) => {
+    try {
+      await next();
+    } catch (err) {
+      console.error('bot error', err);
+    }
+  });
   bot.use(session({ initial: (): SessionData => ({}), storage: sqliteStorage<SessionData>(db) }));
   bot.use(i18n);
   bot.use(
@@ -59,6 +72,5 @@ export function createBot(config: Config, db: Db, client?: ApiClientOptions) {
   // Every callback is answered, including a button whose wizard or message is long gone.
   bot.on('callback_query', (ctx) => ctx.answerCallbackQuery(ctx.t('already-closed')));
 
-  bot.catch((err) => console.error('bot error', err.error));
   return bot;
 }

@@ -271,6 +271,8 @@ Runbook: [deployment.md](deployment.md). The shape:
 | 2026-09-27 | Currency symbols (`CURRENCY_SYMBOLS`, `currencyLabel`) in pickers and filters only, as Unicode   | The eye finds `RUB (₽)` faster than `RUB`; amounts keep the code alone, so no "$ 200 USD". SVG rejected: nothing to draw the bot's keyboard with, and `₮` covers USDT                                  |
 | 2026-10-23 | `[Open InnoExchange]` leaves the reply keyboard for an inline button on the `/start` welcome     | Supersedes the 2026-09-15 row: Telegram opens a keyboard `web_app` button with empty `initData`, so the API answered 403. `/start` is now two messages                                                 |
 | 2026-10-25 | `MEMBER_CHATS` is a badge ("✅ Member of <group title>") on an open board, not an access gate    | Owner: keep access open; a gate would make the badge meaningless. Title from `getChat`, so nothing extra to configure. Own line, never beside the name: a first name can fake a tick, not a line break |
+| 2026-12-07 | Telegram calls go through our own `https.Agent` with a 5 s idle timeout (Node's global default)  | Seen in production: grammY's agent kept idle sockets forever, and the first call after hours of quiet failed in ~300 ms with `ETIMEDOUT` on one that had died — a lost DM, post edit or `/mine` reply  |
+| 2026-12-07 | Middleware errors are caught by a first `bot.use` try/catch, not `bot.catch`                     | grammY calls `bot.catch` only while polling; in webhook mode the error reached Hono, which logged the whole context (bot token included) and answered Telegram 500, so the update was redelivered      |
 
 ## 11. Roadmap (suggested order — dependency and value)
 
