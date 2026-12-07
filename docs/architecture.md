@@ -274,6 +274,7 @@ Runbook: [deployment.md](deployment.md). The shape:
 | 2026-12-01 | Bot host moved to `innoexchange.abounegm.com` (was `innoexchange.bots.abounegm.com`)             | VPS firewall now accepts 80/443 only from Cloudflare, whose free cert is one label deep                                                                                                                |
 | 2026-12-07 | Telegram calls go through our own `https.Agent` with a 5 s idle timeout (Node's global default)  | Seen in production: grammY's agent kept idle sockets forever, and the first call after hours of quiet failed in ~300 ms with `ETIMEDOUT` on one that had died — a lost DM, post edit or `/mine` reply  |
 | 2026-12-07 | Middleware errors are caught by a first `bot.use` try/catch, not `bot.catch`                     | grammY calls `bot.catch` only while polling; in webhook mode the error reached Hono, which logged the whole context (bot token included) and answered Telegram 500, so the update was redelivered      |
+| 2026-12-07 | The mini app asks for write access before posting an offer, sending a request or saving an alert | Seen in production: a mini-app-only user never got a DM (`chat not found`). Asked at the action, not at launch, so browsing never nags, and a refusal is asked again only when it matters              |
 
 ## 11. Roadmap (suggested order — dependency and value)
 

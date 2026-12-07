@@ -86,6 +86,12 @@ then carries no contact button; whichever party _can_ be linked to gets messaged
 deal proceeds from there. If that ever stops being rare, the options are a "set a @username" nudge
 after the first confirmed claim, or relaying messages through the bot.
 
+**A bot cannot DM someone who has only ever opened the mini app** (`chat not found`), so the mini
+app asks first: posting an offer, sending a request and saving an alert each call
+`allowMessages()` (Telegram's `requestWriteAccess`). Telegram shows no popup when the bot can already
+write to them, so only mini-app-only users ever see it; one who declines keeps using the app and
+their DMs are still dropped (logged as `dm to <id> dropped`).
+
 `claimCard(parties, role, t)` renders the same claim from either side: the poster's request DM, the
 taker's card under `/mine`, **and the DM the taker gets when the poster confirms** — so that
 notification carries the handle and `[Mark as done]` `[Release]`, not just "they confirmed". After a

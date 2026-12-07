@@ -9,6 +9,7 @@ import {
   mockTelegramEnv,
   openTelegramLink,
   popup,
+  requestWriteAccess,
   retrieveLaunchParams,
   themeParams,
 } from '@telegram-apps/sdk-react';
@@ -134,6 +135,17 @@ export function openChat(username: string) {
   const url = `https://t.me/${username}`;
   if (openTelegramLink.isAvailable()) openTelegramLink(url);
   else window.open(url, '_blank');
+}
+
+/**
+ * Before an action that leads to DMs. The bot cannot message someone who only ever opened the
+ * mini app ("chat not found"); Telegram shows no popup when it already can.
+ */
+export async function allowMessages() {
+  if (mocked || !requestWriteAccess.isAvailable()) return;
+  await requestWriteAccess().catch((err: unknown) => {
+    console.warn('write access request failed', err);
+  });
 }
 
 export function haptic(type: 'success' | 'error' | 'warning') {

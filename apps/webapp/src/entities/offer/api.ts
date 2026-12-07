@@ -2,6 +2,7 @@ import type { Currency, OfferInput } from '@sarraf/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api, unwrap } from '../../shared/api/client.ts';
+import { allowMessages } from '../../shared/lib/telegram.ts';
 import type { MyOffer, OfferAction, OfferDetail, OfferSummary } from './model.ts';
 
 export const offerKeys = {
@@ -35,12 +36,14 @@ export const useMyOffers = () =>
 export function useSaveOffer(offerId?: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: OfferInput) =>
-      unwrap<OfferDetail>(
-        offerId === undefined
-          ? await api.offers.$post({ json: input })
-          : await api.offers[':id'].$put({ param: { id: String(offerId) }, json: input }),
-      ),
+    mutationFn: async (input: OfferInput) => {
+      if (offerId !== undefined)
+        return unwrap<OfferDetail>(
+          await api.offers[':id'].$put({ param: { id: String(offerId) }, json: input }),
+        );
+      await allowMessages();
+      return unwrap<OfferDetail>(await api.offers.$post({ json: input }));
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: offerKeys.all }),
   });
 }

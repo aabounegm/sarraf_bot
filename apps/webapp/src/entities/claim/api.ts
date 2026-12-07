@@ -2,6 +2,7 @@ import type { ClaimInput } from '@sarraf/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api, unwrap } from '../../shared/api/client.ts';
+import { allowMessages } from '../../shared/lib/telegram.ts';
 import { offerKeys } from '../offer/api.ts';
 import type { OfferDetail } from '../offer/model.ts';
 import type { ClaimAction, MyClaim } from './model.ts';
@@ -28,9 +29,10 @@ function useClaimMutation<V>(mutationFn: (v: V) => Promise<OfferDetail>) {
 }
 
 export const useCreateClaim = () =>
-  useClaimMutation(async (input: ClaimInput) =>
-    unwrap<OfferDetail>(await api.claims.$post({ json: input })),
-  );
+  useClaimMutation(async (input: ClaimInput) => {
+    await allowMessages();
+    return unwrap<OfferDetail>(await api.claims.$post({ json: input }));
+  });
 
 export const useClaimAction = () =>
   useClaimMutation(async ({ id, action }: { id: number; action: ClaimAction }) =>

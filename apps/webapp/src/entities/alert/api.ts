@@ -2,6 +2,7 @@ import type { AlertInput } from '@sarraf/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api, unwrap } from '../../shared/api/client.ts';
+import { allowMessages } from '../../shared/lib/telegram.ts';
 import type { Alert, AlertAction } from './model.ts';
 
 export const alertKeys = { all: ['alerts'] as const };
@@ -16,7 +17,10 @@ export const useAlerts = () =>
 export function useSaveAlert() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: AlertInput) => unwrap<Alert>(await api.alerts.$put({ json: input })),
+    mutationFn: async (input: AlertInput) => {
+      await allowMessages();
+      return unwrap<Alert>(await api.alerts.$put({ json: input }));
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: alertKeys.all }),
   });
 }
