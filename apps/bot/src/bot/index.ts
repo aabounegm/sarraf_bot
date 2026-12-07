@@ -34,7 +34,7 @@ export type BotContext = ConversationFlavor<Context & SessionFlavor<SessionData>
  * these options, so a transformer on `bot.api` would not see anything a wizard sends.
  */
 export function createBot(config: Config, db: Db, client?: ApiClientOptions) {
-  const agent = new Agent({ keepAlive: true, timeout: 5000 });
+  const agent = new Agent({ keepAlive: true, autoSelectFamily: false });
   const bot = new Bot<BotContext>(config.BOT_TOKEN, {
     client: { ...client, baseFetchConfig: { agent, ...client?.baseFetchConfig } },
   });
