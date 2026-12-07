@@ -184,12 +184,12 @@ knows which database it talks to.
 
 Runbook: [deployment.md](deployment.md). The shape:
 
-- **One bot = one origin** (`innoexchange.bots.abounegm.com`): mini app at `/`, API at `/api`,
+- **One bot = one origin** (`innoexchange.abounegm.com`): mini app at `/`, API at `/api`,
   webhook at `/webhook`, all from one container. Subdomain rather than `bots.abounegm.com/<bot>`:
   the mini app's absolute URLs (Vite `base`, `/api`, deep links) then need no path configuration,
   dev (`localhost:5173/`) and prod have the same shape, and each bot gets its own browser origin.
-  DNS: a DNS-only (unproxied) `*.bots.abounegm.com` wildcard — Cloudflare's free edge certificate
-  cannot cover two-label names, so these hosts bypass the proxy and Caddy terminates TLS itself.
+  DNS: the proxied `*.abounegm.com` wildcard. Bot hosts stay one label deep: Cloudflare's free
+  edge certificate cannot cover two-label names, and the VPS only accepts 80/443 from Cloudflare.
 - The host's existing Caddy terminates TLS with one `reverse_proxy 127.0.0.1:<port>` block per bot;
   the compose file publishes the port on loopback only. No Caddy container.
 - `BOT_MODE=webhook` in production: boot calls `setWebhook(PUBLIC_URL/webhook, secret_token)`;
@@ -271,6 +271,7 @@ Runbook: [deployment.md](deployment.md). The shape:
 | 2026-09-27 | Currency symbols (`CURRENCY_SYMBOLS`, `currencyLabel`) in pickers and filters only, as Unicode   | The eye finds `RUB (₽)` faster than `RUB`; amounts keep the code alone, so no "$ 200 USD". SVG rejected: nothing to draw the bot's keyboard with, and `₮` covers USDT                                  |
 | 2026-10-23 | `[Open InnoExchange]` leaves the reply keyboard for an inline button on the `/start` welcome     | Supersedes the 2026-09-15 row: Telegram opens a keyboard `web_app` button with empty `initData`, so the API answered 403. `/start` is now two messages                                                 |
 | 2026-10-25 | `MEMBER_CHATS` is a badge ("✅ Member of <group title>") on an open board, not an access gate    | Owner: keep access open; a gate would make the badge meaningless. Title from `getChat`, so nothing extra to configure. Own line, never beside the name: a first name can fake a tick, not a line break |
+| 2026-12-01 | Bot host moved to `innoexchange.abounegm.com` (was `innoexchange.bots.abounegm.com`)             | VPS firewall now accepts 80/443 only from Cloudflare, whose free cert is one label deep                                                                                                                |
 | 2026-12-07 | Telegram calls go through our own `https.Agent` with a 5 s idle timeout (Node's global default)  | Seen in production: grammY's agent kept idle sockets forever, and the first call after hours of quiet failed in ~300 ms with `ETIMEDOUT` on one that had died — a lost DM, post edit or `/mine` reply  |
 | 2026-12-07 | Middleware errors are caught by a first `bot.use` try/catch, not `bot.catch`                     | grammY calls `bot.catch` only while polling; in webhook mode the error reached Hono, which logged the whole context (bot token included) and answered Telegram 500, so the update was redelivered      |
 

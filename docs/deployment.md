@@ -1,31 +1,28 @@
 # Deployment
 
-One bot = one origin = one container. `https://innoexchange.bots.abounegm.com` serves the mini app
+One bot = one origin = one container. `https://innoexchange.abounegm.com` serves the mini app
 at `/`, the API at `/api/*` and Telegram's webhook at `/webhook`, all from the single Node process
 in the container. The host's existing Caddy terminates TLS and reverse-proxies to it. Other bots
 get their own subdomain, container and published port.
 
 ## One-time setup
 
-1. **DNS** — a `*.bots.abounegm.com` A record → VPS IP, set to **DNS only (grey cloud)**.
-   Why not proxied: Cloudflare terminates TLS at its edge, and the free Universal SSL certificate
-   covers `abounegm.com` and `*.abounegm.com` only — one label deep. For a two-label name like
-   `innoexchange.bots.abounegm.com` the edge has no certificate and answers every browser with a TLS
-   handshake failure (`ERR_SSL_VERSION_OR_CIPHER_MISMATCH`) before the VPS is ever reached; the
-   existing proxied `*.abounegm.com` wildcard resolves these names but cannot serve them. DNS-only
-   makes browsers connect to Caddy directly, which issues its own Let's Encrypt certificate per
-   hostname (HTTP-01 on port 80 or TLS-ALPN on 443, automatic). The alternative is Cloudflare's
-   paid Advanced Certificate Manager for a `*.bots.abounegm.com` edge certificate.
-   Check: `dig +short innoexchange.bots.abounegm.com @hayes.ns.cloudflare.com` must print the VPS IP,
-   not `104.21.x.x` / `172.67.x.x`.
+1. **DNS**: nothing to add. The proxied (orange cloud) `*.abounegm.com` wildcard already points
+   `innoexchange.abounegm.com` at the VPS through Cloudflare. Keep bot hosts **one label deep**:
+   the free Universal SSL certificate covers `*.abounegm.com` only, so a two-label name like
+   `x.bots.abounegm.com` gets a TLS failure at Cloudflare's edge. A DNS-only record does not work
+   either, because the VPS firewall only accepts 80/443 from Cloudflare. (That is why the bot moved
+   off `innoexchange.bots.abounegm.com` on 2026-12-01.) Caddy gets its Let's Encrypt certificate
+   with HTTP-01 through Cloudflare on port 80.
+   Check: `curl https://innoexchange.abounegm.com/api/health` → `{"ok":true}`.
 2. **Caddy** (on the host) — add one block and reload:
    ```caddyfile
-   innoexchange.bots.abounegm.com {
+   innoexchange.abounegm.com {
        reverse_proxy 127.0.0.1:3000
    }
    ```
 3. **BotFather** — for the production bot, and make it an admin of the offers channel:
-   - _Bot Settings → Configure Mini App → Enable_, URL `https://innoexchange.bots.abounegm.com`.
+   - _Bot Settings → Configure Mini App → Enable_, URL `https://innoexchange.abounegm.com`.
      This is the **main** Mini App: it gives the bot's profile its "Open App" button _and_ makes
      `t.me/<bot>?startapp=offer_1042` open the mini app on that offer (`miniAppLink` in
      `packages/shared`). Without it Telegram opens the chat and drops the parameter, so the
@@ -42,7 +39,7 @@ get their own subdomain, container and published port.
 4. **Server checkout** — `git clone … && cd sarraf_bot`, then create `apps/bot/.env`:
    ```
    BOT_TOKEN=…
-   PUBLIC_URL=https://innoexchange.bots.abounegm.com
+   PUBLIC_URL=https://innoexchange.abounegm.com
    OFFERS_CHANNEL=@innoexchange
    MEMBER_CHATS=
    ```
@@ -50,7 +47,7 @@ get their own subdomain, container and published port.
    (`NODE_ENV`, `BOT_MODE=webhook`, `DATABASE_PATH` and `PORT` are set by `compose.yml`.)
 5. `docker compose up -d --build`. On boot the container applies migrations and calls `setWebhook`
    with `PUBLIC_URL/webhook`; the secret token is derived from the bot token, so there is nothing
-   else to configure. `curl https://innoexchange.bots.abounegm.com/api/health` → `{"ok":true}`.
+   else to configure. `curl https://innoexchange.abounegm.com/api/health` → `{"ok":true}`.
 
 ## Updating
 
@@ -77,7 +74,7 @@ docker compose cp innoexchange:/data/backup.db ./backups/sarraf-$(date +%F).db
   Menu Button / `/newapp` URL and the webhook are per bot, so never point the production bot at a
   laptop. Put its token in `apps/bot/.env` with `BOT_MODE=polling` (no public URL needed for the
   bot itself). The mini app must be reachable over HTTPS: tunnel Vite, e.g. a named Cloudflare
-  tunnel `dev-innoexchange.bots.abounegm.com → http://localhost:5173`, set that as `PUBLIC_URL`
+  tunnel `dev-innoexchange.abounegm.com → http://localhost:5173`, set that as `PUBLIC_URL`
   and register it once in the dev bot's BotFather settings.
 - Switching a bot from webhook back to polling needs no manual step: `bot.start()` deletes the webhook.
 
